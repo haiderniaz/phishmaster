@@ -1,0 +1,41 @@
+# Headline configuration that reproduces Table III of the paper.
+
+seed: 42
+
+phishguard:
+  backbone: distilbert-base-multilingual-cased
+  max_tokens: 512
+  batch_size: 32
+  optimizer: adamw
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  epochs_per_round: 5
+
+phishgen:
+  backend: llama_ppo                 # template_only | llama_ppo
+  model_name: meta-llama/Meta-Llama-3-8B-Instruct
+  ppo_clip: 0.2
+  rollout_size: 500
+  reward:
+    alpha: 1.0      # SpamAssassin bypass weight
+    beta: 2.0       # PhishGuard fool weight
+    gamma: 0.1      # toxicity penalty weight
+  languages: [en, ar, zh, ur]
+
+loop:
+  max_rounds: 60
+  convergence_window: 3
+  convergence_threshold: 0.05
+  scenario_rotation_every: 10
+
+tiers:
+  threshold_phish:  0.8
+  threshold_benign: 0.2
+
+data:
+  enron_legit_size: 30000
+  hist_phish_sources: [iwspa, phishmaster_ts1, nsfocus_ts5]
+
+deployment:
+  fog_quantization: int8
+  delta_quantization_bits: 8
